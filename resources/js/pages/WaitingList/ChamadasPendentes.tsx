@@ -12,7 +12,7 @@ import { motion } from 'framer-motion';
 import { CheckCircle2, PhoneCall } from 'lucide-react';
 
 export default function ChamadasPendentes() {
-    const { chamadas, resultados } = usePage().props as any;
+    const { chamadas, resultados, meiosContacto } =usePage().props as any;
 
     const [filtro, setFiltro] = useState({
         tipo: '',
@@ -115,6 +115,7 @@ export default function ChamadasPendentes() {
                                     <TableHead>Pedido por</TableHead>
                                     <TableHead>Data pedido</TableHead>
                                     <TableHead>Situação</TableHead>
+                                    <TableHead>Contacto</TableHead>
                                     <TableHead>Ações</TableHead>
                                 </TableRow>
                             </TableHeader>
@@ -149,6 +150,8 @@ export default function ChamadasPendentes() {
                                                 )}
                                             </TableCell>
 
+                                            <TableCell className="text-muted-foreground">{c.meio_contacto ?? '—'}</TableCell>
+
                                             <TableCell>
                                                 <button
                                                     onClick={() => abrirModal(c)}
@@ -168,7 +171,7 @@ export default function ChamadasPendentes() {
                 </motion.div>
             </div>
 
-            <SecretariaRespostaModal open={modalAberto} onClose={fecharModal} call={callSelecionada} doente={doenteSelecionado} resultados={resultados} />
+            <SecretariaRespostaModal open={modalAberto} onClose={fecharModal} call={callSelecionada} doente={doenteSelecionado} resultados={resultados} meiosContacto={meiosContacto} />
         </AppLayout>
     );
 }

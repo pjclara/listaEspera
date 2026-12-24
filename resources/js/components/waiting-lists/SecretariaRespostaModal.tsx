@@ -7,9 +7,10 @@ import { router } from '@inertiajs/react';
 import { LoaderCircle } from 'lucide-react';
 import { useEffect, useState } from 'react';
 
-export default function SecretariaRespostaModal({ open, onClose, call, doente, resultados }) {
+export default function SecretariaRespostaModal({ open, onClose, call, doente, resultados, meiosContacto = [] }) {
     const [form, setForm] = useState({
         resultado: '',
+        meio_contacto: '',
         data_agendada: '',
         observacoes: '',
     });
@@ -21,6 +22,7 @@ export default function SecretariaRespostaModal({ open, onClose, call, doente, r
         if (call) {
             setForm({
                 resultado: call.estado_novo ?? '',
+                meio_contacto: call.meio_contacto ?? '',
                 data_agendada: call.data_agendada ? call.data_agendada.substring(0, 10) : '',
                 observacoes: call.observacoes_secretaria ?? '',
             });
@@ -72,6 +74,22 @@ export default function SecretariaRespostaModal({ open, onClose, call, doente, r
                 </div>
 
                 <div className="space-y-4">
+                    <div className="grid gap-2">
+                        <Label>Meio de contacto</Label>
+                        <Select value={form.meio_contacto} onValueChange={(value) => update('meio_contacto', value)}>
+                            <SelectTrigger>
+                                <SelectValue placeholder="Como foi feito o contacto?" />
+                            </SelectTrigger>
+                            <SelectContent>
+                                {meiosContacto.map((m: string) => (
+                                    <SelectItem key={m} value={m}>
+                                        {m}
+                                    </SelectItem>
+                                ))}
+                            </SelectContent>
+                        </Select>
+                    </div>
+
                     <div className="grid gap-2">
                         <Label>Resultado</Label>
                         <Select value={form.resultado} onValueChange={(value) => update('resultado', value)}>

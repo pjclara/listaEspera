@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Enum\MeioContacto;
 use App\Enum\ResultadoChamada;
 use App\Http\Controllers\Controller;
 use App\Models\WaitingList;
@@ -50,6 +51,7 @@ class WaitingListCallController extends Controller
     {
         $request->validate([
             'resultado' => ['required', Rule::enum(ResultadoChamada::class)],
+            'meio_contacto' => ['required', Rule::enum(MeioContacto::class)],
             'data_agendada' => ['required_if:resultado,Agendado', 'nullable', 'date'],
             'observacoes' => ['nullable', 'string'],
         ]);
@@ -63,6 +65,7 @@ class WaitingListCallController extends Controller
         DB::table('waiting_list_calls')->where('id', $callId)->update([
             'secretaria_user_id' => auth()->id(),
             'secretaria_em' => now(),
+            'meio_contacto' => $request->meio_contacto,
             'estado_anterior' => $call->estado_novo,
             'estado_novo' => $request->resultado,
             'data_agendada' => $request->data_agendada,
@@ -99,6 +102,7 @@ class WaitingListCallController extends Controller
         return Inertia::render('WaitingList/ChamadasPendentes', [
             'chamadas' => $chamadas,
             'resultados' => ResultadoChamada::getAll(),
+            'meiosContacto' => MeioContacto::getAll(),
         ]);
     }
 }
