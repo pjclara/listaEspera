@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Enum\ResultadoChamada;
+use App\Enum\ScheduleEstadoTypes;
 use Illuminate\Database\Eloquent\Model;
 
 class WaitingList extends Model
@@ -83,6 +84,46 @@ class WaitingList extends Model
     public function call()
     {
         return $this->hasOne(WaitingListCall::class);
+    }
+
+    /** Convocatória ainda sem resposta da secretaria. */
+    public function chamadaPendente()
+    {
+        return $this->hasOne(WaitingListCall::class)->whereNull('resultado');
+    }
+
+    /**
+     * Qualquer médico pode convocar qualquer doente, independentemente da equipa,
+     * exceto se já estiver convocado, agendado ou fora da lista ativa.
+     * Devolve o motivo do bloqueio, ou null se puder ser convocado.
+     */
+    public function getBloqueioConvocatoriaAttribute(): ?string
+    {
+        if ($this->data_operado) {
+            return 'Operado';
+        }
+
+        if ($this->data_cancel) {
+            return 'Cancelado';
+        }
+
+        $agendado = $this->situacao_interna === ResultadoChamada::AGENDADO->value
+            || ($this->data_agenda && $this->data_agenda->gte(today()))
+            || $this->schedules->contains(fn ($s) => $s->estado !== ScheduleEstadoTypes::CANCELADO->value);
+
+        if ($agendado) {
+            return 'Agendado';
+        }
+
+        if ($this->chamadaPendente) {
+            return 'Convocado';
+        }
+
+        if ($this->situacao_interna !== ResultadoChamada::Ativo->value) {
+            return $this->situacao_interna ?? 'Sem situação interna';
+        }
+
+        return null;
     }
 
     public function getSituacaoColorAttribute(): string

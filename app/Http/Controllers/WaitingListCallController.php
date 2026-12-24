@@ -20,24 +20,37 @@ class WaitingListCallController extends Controller
             'tipo_chamada' => 'required|string',
             'observacoes' => 'nullable'
         ]);
-        $doente = WaitingList::findOrFail($id);
 
-        // Não permitir chamar alguém já suspenso ou agendado
-        if ($doente->call && in_array($doente->call->estado_novo, ['Suspenso', 'Agendado', 'Operado'])) {
-            return back()->with('error', 'Doente não pode ser chamado.');
+        // Bloquear a linha do doente evita duas convocatórias em simultâneo
+        $bloqueio = DB::transaction(function () use ($id, $validate) {
+            $doente = WaitingList::lockForUpdate()->findOrFail($id);
+
+            if ($motivo = $doente->bloqueio_convocatoria) {
+                return $motivo;
+            }
+
+            DB::table('waiting_list_calls')->insert([
+                'waiting_list_id'      => $id,
+                'pedido_por_user_id'   => auth()->id(),
+                'pedido_em'            => now(),
+                'tipo_chamada'         => $validate['tipo_chamada'], // Ambulatório/Base/SIGIC
+                'data_pretendida'      => $validate['data_pretendida'],
+                'observacoes_pedido'   => $validate['observacoes'] ?? null,
+                'estado_novo'          => 'Suspenso',
+                'created_at'           => now(),
+                'updated_at'           => now(),
+            ]);
+
+            return null;
+        });
+
+        if ($bloqueio) {
+            return back()->with('toast', [
+                'type' => 'error',
+                'title' => 'Doente não pode ser convocado',
+                'description' => "Estado atual: {$bloqueio}.",
+            ]);
         }
-        // Registar pedido
-        DB::table('waiting_list_calls')->insert([
-            'waiting_list_id'      => $id,
-            'pedido_por_user_id'   => auth()->id(),
-            'pedido_em'            => now(),
-            'tipo_chamada'         => $validate['tipo_chamada'], // Ambulatório/Base/SIGIC
-            'data_pretendida'      => $validate['data_pretendida'],
-            'observacoes_pedido'   => $validate['observacoes'],
-            'estado_novo'          => 'Suspenso',
-            'created_at'           => now(),
-            'updated_at'           => now(),
-        ]);
 
         return back()->with('toast', [
             'type' => 'success',

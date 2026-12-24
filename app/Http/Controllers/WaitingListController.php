@@ -33,7 +33,7 @@ class WaitingListController extends Controller
         }
         $user = $request->user();
 
-        $waitingLists = WaitingList::with('admin', 'schedule', 'contacts', 'call')
+        $waitingLists = WaitingList::with('admin', 'schedule', 'contacts', 'schedules', 'chamadaPendente')
             ->when($request->num_processo, fn($q) => $q->where('num_processo', $request->num_processo))
             ->when($request->situacao, fn($q) => $q->whereIn('situacao', (array) $request->situacao))
             ->when($request->estado, fn($q) => $q->where('estado', $request->estado))
@@ -43,6 +43,8 @@ class WaitingListController extends Controller
             ->orderBy('data_marcacao', 'asc')
             ->paginate(20)
             ->withQueryString();
+
+        $waitingLists->getCollection()->each->append('bloqueio_convocatoria');
 
         // get distinct situacao values for the filter dropdown
         $situacaoOptions = WaitingList::query()

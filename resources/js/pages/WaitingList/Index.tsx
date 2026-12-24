@@ -53,9 +53,7 @@ type WaitingListItem = {
         duracao_estimada: string | number;
         estado: string;
     } | null;
-    call?: {
-        id?: number;
-    } | null;
+    bloqueio_convocatoria?: string | null;
 };
 
 type Filters = {
@@ -248,6 +246,8 @@ export default function Index({
 
     const [modalAberto, setModalAberto] = useState(false);
 
+    const podeGerir = permissions.includes('waiting_list.manage');
+
     function modalAbertoPedirChamadaModal(doente: any) {
         setDoenteSelecionado(doente);
         setModalAberto(true);
@@ -309,7 +309,7 @@ export default function Index({
                         permissions.includes('waiting_list.import') && (
                             <Link
                                 href="/waiting-list/import"
-                                className="bg-primary text-primary-foreground inline-flex items-center gap-2 rounded-lg px-4 py-2 text-sm font-medium shadow-sm transition hover:bg-primary/90 hover:shadow"
+                                className="bg-primary text-primary-foreground hover:bg-primary/90 inline-flex items-center gap-2 rounded-lg px-4 py-2 text-sm font-medium shadow-sm transition hover:shadow"
                             >
                                 <FileSpreadsheet className="size-4" />
                                 Importar Excel
@@ -322,7 +322,7 @@ export default function Index({
                     initial={{ opacity: 0, y: 8 }}
                     animate={{ opacity: 1, y: 0 }}
                     transition={{ duration: 0.3, delay: 0.05 }}
-                    className="flex flex-wrap items-end gap-4 rounded-xl border border-border bg-card p-4 shadow-sm"
+                    className="border-border bg-card flex flex-wrap items-end gap-4 rounded-xl border p-4 shadow-sm"
                 >
                     <div className="flex flex-col">
                         <label className="text-muted-foreground mb-1 text-sm">Nº Processo</label>
@@ -388,12 +388,15 @@ export default function Index({
                         </button>
 
                         {showSituacaoDropdown && (
-                            <div className="bg-popover absolute top-full left-0 z-50 mt-1 w-full rounded-lg border border-border shadow-lg">
+                            <div className="bg-popover border-border absolute top-full left-0 z-50 mt-1 w-full rounded-lg border shadow-lg">
                                 {situacaoOptions.map((option) => {
                                     const checked = situacao.includes(option);
 
                                     return (
-                                        <label key={option} className="hover:bg-accent flex cursor-pointer items-center gap-2 px-3 py-2 text-sm first:rounded-t-lg last:rounded-b-lg">
+                                        <label
+                                            key={option}
+                                            className="hover:bg-accent flex cursor-pointer items-center gap-2 px-3 py-2 text-sm first:rounded-t-lg last:rounded-b-lg"
+                                        >
                                             <input
                                                 type="checkbox"
                                                 checked={checked}
@@ -411,7 +414,11 @@ export default function Index({
 
                     <div className="flex flex-col">
                         <label className="text-muted-foreground mb-1 text-sm">Prioridade</label>
-                        <select value={prioridade} onChange={(e) => setPrioridade(e.target.value)} className="border-input bg-background focus:ring-ring rounded-lg border px-3 py-2 text-sm outline-none focus:ring-2">
+                        <select
+                            value={prioridade}
+                            onChange={(e) => setPrioridade(e.target.value)}
+                            className="border-input bg-background focus:ring-ring rounded-lg border px-3 py-2 text-sm outline-none focus:ring-2"
+                        >
                             <option value="">Todas</option>
                             {prioridadeOptionsState.map((option) => (
                                 <option key={option} value={option}>
@@ -423,7 +430,11 @@ export default function Index({
 
                     <div className="flex flex-col">
                         <label className="text-muted-foreground mb-1 text-sm">Estado</label>
-                        <select value={estado} onChange={(e) => setEstado(e.target.value)} className="border-input bg-background focus:ring-ring rounded-lg border px-3 py-2 text-sm outline-none focus:ring-2">
+                        <select
+                            value={estado}
+                            onChange={(e) => setEstado(e.target.value)}
+                            className="border-input bg-background focus:ring-ring rounded-lg border px-3 py-2 text-sm outline-none focus:ring-2"
+                        >
                             <option value="">Todos</option>
                             {estadoOptions.map((option) => (
                                 <option key={option} value={option}>
@@ -474,7 +485,7 @@ export default function Index({
                     initial={{ opacity: 0, y: 10 }}
                     animate={{ opacity: 1, y: 0 }}
                     transition={{ duration: 0.3, delay: 0.1 }}
-                    className="overflow-hidden rounded-xl border border-border bg-card shadow-sm"
+                    className="border-border bg-card overflow-hidden rounded-xl border shadow-sm"
                 >
                     <div className="overflow-x-auto">
                         <table className="w-full border-collapse">
@@ -494,11 +505,11 @@ export default function Index({
                                     {colunasVisiveis.convocar && <th className="px-4 py-3 text-right">Convocar</th>}
                                 </tr>
                             </thead>
-                            <tbody className="text-foreground divide-y divide-border text-sm">
+                            <tbody className="text-foreground divide-border divide-y text-sm">
                                 {waitingLists.data.map((i, idx) => (
                                     <Fragment key={i.id}>
                                         <tr className="hover:bg-muted/40 transition-colors duration-150">
-                                            <td className="px-4 py-3 font-medium text-foreground">{i.id}</td>
+                                            <td className="text-foreground px-4 py-3 font-medium">{i.id}</td>
 
                                             <td
                                                 className="hover:bg-accent cursor-pointer px-4 py-3 text-center"
@@ -527,7 +538,10 @@ export default function Index({
                                             {colunasVisiveis.situacao && <td className="px-4 py-3">{i.situacao ?? '—'}</td>}
 
                                             {colunasVisiveis.situacao_interna && (
-                                                <td className="hover:bg-accent cursor-pointer px-4 py-3" onClick={() => abrirModalSituacao(i)}>
+                                                <td
+                                                    className={podeGerir ? 'hover:bg-accent cursor-pointer px-4 py-3' : 'px-4 py-3'}
+                                                    onClick={podeGerir ? () => abrirModalSituacao(i) : undefined}
+                                                >
                                                     <SituacaoBadge label={i.situacao_interna} color={i.situacao_color} />
                                                 </td>
                                             )}
@@ -550,13 +564,17 @@ export default function Index({
                                                 <td className="px-4 py-3 text-right">
                                                     <Button
                                                         onClick={() => modalAbertoPedirChamadaModal(i.id)}
-                                                        disabled={i.situacao_interna != 'Ativo'}
-                                                        title={i.call?.id ? 'Já existe uma chamada pendente' : 'Convocar'}
-                                                        variant={i.call?.id ? 'convocado' : 'convocar'}
+                                                        disabled={!!i.bloqueio_convocatoria}
+                                                        title={
+                                                            i.bloqueio_convocatoria
+                                                                ? `Não pode ser convocado: ${i.bloqueio_convocatoria}`
+                                                                : 'Convocar'
+                                                        }
+                                                        variant={i.bloqueio_convocatoria ? 'convocado' : 'convocar'}
                                                         size="sm"
                                                         className="cursor-pointer"
                                                     >
-                                                        {i.call?.id ? 'Convocado' : 'Convocar'}
+                                                        {i.bloqueio_convocatoria ?? 'Convocar'}
                                                     </Button>
                                                 </td>
                                             )}

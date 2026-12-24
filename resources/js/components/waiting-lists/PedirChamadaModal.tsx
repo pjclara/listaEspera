@@ -7,7 +7,6 @@ import { Textarea } from '@/components/ui/textarea';
 import { router } from '@inertiajs/react';
 import { LoaderCircle } from 'lucide-react';
 import { useState } from 'react';
-import { toast } from 'sonner';
 
 interface Props {
     open: boolean;
@@ -43,7 +42,6 @@ export default function PedirChamadaModal({ open, onClose, doente }: Props) {
                     data_pretendida: '',
                     observacoes: '',
                 });
-                toast.success('asdas');
             },
             onError: () => setLoading(false),
         });
