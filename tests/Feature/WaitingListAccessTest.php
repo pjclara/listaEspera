@@ -96,20 +96,21 @@ test('migração preenche o resultado das chamadas já respondidas', function ()
     $this->assertDatabaseHas('waiting_list_calls', ['id' => $pendente, 'resultado' => null]);
 });
 
-test('exportação de membro inclui só a sua equipa', function () {
+test('admin e secretaria exportam a lista toda', function (string $role) {
     Excel::fake();
-    $a = Team::create(['nome' => 'A']);
-    $b = Team::create(['nome' => 'B']);
-    WaitingList::create(['id' => 2, 'num_processo' => 'T2', 'team_id' => $a->id]);
-    WaitingList::create(['id' => 3, 'num_processo' => 'T3', 'team_id' => $b->id]);
+    WaitingList::create(['id' => 2, 'team_id' => Team::create(['nome' => 'A'])->id]);
 
-    $membro = utilizadorCom('team_member', $a->id);
-    $membro->givePermissionTo('waiting_list.export');
+    $this->actingAs(utilizadorCom($role))->get('/waiting/export')->assertOk();
 
-    $this->actingAs($membro)->get('/waiting/export')->assertOk();
+    Excel::assertDownloaded('lista_espera.xlsx', fn ($export) => $export->collection()->count() === 2);
+})->with(['admin', 'secretaria']);
 
-    Excel::assertDownloaded('lista_espera.xlsx', fn ($export) => $export->collection()->count() === 1);
-});
+test('equipas não exportam, mesmo com a permissão atribuída', function (string $role) {
+    $user = utilizadorCom($role, Team::create(['nome' => 'A'])->id);
+    $user->givePermissionTo('waiting_list.export');
+
+    $this->actingAs($user)->get('/waiting/export')->assertForbidden();
+})->with(['team_member', 'team_leader']);
 
 test('líder com permissão de gestão só edita a sua equipa', function () {
     $a = Team::create(['nome' => 'A']);
@@ -122,11 +123,4 @@ test('líder com permissão de gestão só edita a sua equipa', function () {
 
     expect($lider->can('update', $da))->toBeTrue()
         ->and($lider->can('update', $db))->toBeFalse();
-});
-
-test('utilizador sem equipa não exporta doentes por atribuir', function () {
-    $membro = utilizadorCom('team_member');
-    $membro->givePermissionTo('waiting_list.export');
-
-    $this->actingAs($membro)->get('/waiting/export')->assertForbidden();
 });

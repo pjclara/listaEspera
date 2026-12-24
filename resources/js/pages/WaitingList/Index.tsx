@@ -97,6 +97,7 @@ export default function Index({
     slotsDisponiveis,
     prioridadeOptionsState,
     permissions,
+    podeExportar,
     resultados,
 }: PageProps<{
     waitingLists: {
@@ -116,6 +117,7 @@ export default function Index({
     slotsDisponiveis: SlotDisponivel[];
     prioridadeOptionsState: string[];
     permissions: string[];
+    podeExportar: boolean;
     resultados: string[];
 }>) {
     const safeFilters = filters ?? {};
@@ -455,10 +457,12 @@ export default function Index({
                             Limpar
                         </Button>
 
-                        <Button type="button" variant="outline" onClick={exportExcel}>
-                            <FileSpreadsheet className="size-4" />
-                            Exportar Excel
-                        </Button>
+                        {podeExportar && (
+                            <Button type="button" variant="outline" onClick={exportExcel}>
+                                <FileSpreadsheet className="size-4" />
+                                Exportar Excel
+                            </Button>
+                        )}
                     </div>
                 </motion.div>
 

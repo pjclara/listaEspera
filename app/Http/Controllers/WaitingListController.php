@@ -6,6 +6,7 @@ use App\Enum\ResultadoChamada;
 use App\Exports\WaitingListExport;
 use App\Models\Schedule;
 use App\Models\Team;
+use App\Models\User;
 use App\Models\WaitingList;
 use App\Models\WaitingListContact;
 use Illuminate\Http\Request;
@@ -84,6 +85,7 @@ class WaitingListController extends Controller
             'prioridadeOptionsState' => $prioridadeOptionsState,
             // users permissions
             'permissions' => $request->user()->getAllPermissions()->pluck('name')->toArray(),
+            'podeExportar' => $this->podeExportar($user),
             'resultados' => ResultadoChamada::getAll(),
             'filters' => [
                 'num_processo' => $request->num_processo,
@@ -236,17 +238,19 @@ class WaitingListController extends Controller
     }
 
 
+    /** Dados clínicos: exportação reservada a admin e secretaria. */
+    private function podeExportar(User $user): bool
+    {
+        return $user->can('waiting_list.export') && ($user->isAdmin() || $user->isSecretary());
+    }
+
     public function export(Request $request)
     {
-        abort_unless($request->user()->can('waiting_list.export'), 403);
+        $user = $request->user();
+
+        abort_unless($this->podeExportar($user), 403);
 
         $query = WaitingList::query();
-
-        if (! $request->user()->isAdmin() && ! $request->user()->isSecretary()) {
-            // Sem equipa não há linhas a exportar (where null devolveria todas as não atribuídas)
-            abort_if(is_null($request->user()->team_id), 403);
-            $query->where('team_id', $request->user()->team_id);
-        }
 
         if ($request->num_processo) {
             $query->where('num_processo', $request->num_processo);
