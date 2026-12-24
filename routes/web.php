@@ -8,7 +8,6 @@ use App\Http\Controllers\SlotController;
 use App\Http\Controllers\UserController;
 use App\Http\Controllers\WaitingListCallController;
 use App\Http\Controllers\WaitingListController;
-use App\Models\WaitingListCall;
 use Illuminate\Support\Facades\Route;
 use Inertia\Inertia;
 
@@ -85,17 +84,16 @@ Route::middleware(['auth'])->group(function () {
         ->middleware('permission:users.manage');
     Route::delete('/access-control/permissions/{permission}', [RolePermissionController::class, 'destroyPermission'])
         ->middleware('permission:users.manage');
-});
 
-Route::post('/waiting-list/{id}/pedir-chamada', [WaitingListCallController::class, 'pedirChamada']);
-Route::post('/waiting-list/chamada/{callId}/resposta', [WaitingListCallController::class, 'respostaChamada']);
-
-Route::get('/waiting-list/chamadas/pendentes', [WaitingListCallController::class, 'chamadasPendentes']);
-
-Route::post('/waiting-list/{id}/situacao-interna', [WaitingListController::class, 'updateSituacaoInterna']);
-
-Route::get('/phpinfo', function () {
-    phpinfo();
+    // Convocatórias
+    Route::post('/waiting-list/{id}/pedir-chamada', [WaitingListCallController::class, 'pedirChamada'])
+        ->middleware('permission:waiting_list.view');
+    Route::get('/waiting-list/chamadas/pendentes', [WaitingListCallController::class, 'chamadasPendentes'])
+        ->middleware('permission:waiting_list.view');
+    Route::post('/waiting-list/chamada/{callId}/resposta', [WaitingListCallController::class, 'respostaChamada'])
+        ->middleware('permission:waiting_list.manage');
+    Route::post('/waiting-list/{id}/situacao-interna', [WaitingListController::class, 'updateSituacaoInterna'])
+        ->middleware('permission:waiting_list.manage');
 });
 
 require __DIR__ . '/settings.php';
