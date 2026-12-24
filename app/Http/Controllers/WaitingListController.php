@@ -241,7 +241,9 @@ class WaitingListController extends Controller
         $query = WaitingList::query();
 
         if (! $request->user()->isAdmin() && ! $request->user()->isSecretary()) {
-            $query->where('equipa_id', $request->user()->team_id);
+            // Sem equipa não há linhas a exportar (where null devolveria todas as não atribuídas)
+            abort_if(is_null($request->user()->team_id), 403);
+            $query->where('team_id', $request->user()->team_id);
         }
 
         if ($request->num_processo) {

@@ -65,6 +65,7 @@ class WaitingListCallController extends Controller
             'secretaria_em' => now(),
             'estado_anterior' => $call->estado_novo,
             'estado_novo' => $request->resultado,
+            'resultado' => $request->resultado,
             'data_agendada' => $request->data_agendada,
             'observacoes_secretaria' => $request->observacoes,
             'updated_at' => now(),
@@ -92,7 +93,9 @@ class WaitingListCallController extends Controller
             ->get()
             ->map(function ($call) {
                 $call->doente = DB::table('waiting_list')->where('id', $call->waiting_list_id)->first();
-                $call->pedido_por_user = DB::table('users')->where('id', $call->pedido_por_user_id)->first();
+                $call->pedido_por_user = DB::table('users')
+                    ->where('id', $call->pedido_por_user_id)
+                    ->first(['id', 'name']);
                 return $call;
             });
 

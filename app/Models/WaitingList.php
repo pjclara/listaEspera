@@ -30,7 +30,7 @@ class WaitingList extends Model
         'data_cancel',
         'cancel',
         'des_cancel',
-        'equipa_id',
+        'team_id',
         'updated_from_excel_at',
         'observacoes_gerais',
         'observacoes_secretaria'
@@ -67,7 +67,7 @@ class WaitingList extends Model
 
     public function team()
     {
-        return $this->belongsTo(Team::class, 'equipa_id');
+        return $this->belongsTo(Team::class, 'team_id');
     }
 
     public function schedule()
