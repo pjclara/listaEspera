@@ -48,10 +48,13 @@ class SlotController extends Controller
             'hora_fim' => 'required',
             'team_id' => 'required|exists:teams,id',
             'sala' => 'nullable|string',
+            'tipo' => 'required|in:bloco_central,ambulatorio',
+            'localizacao' => 'required|in:HDA,CHL',
 
             // repetição
-            'repeat_type' => 'required|in:none,daily,weekly,monthly',
-            'repeat_until' => 'nullable|date',
+            'repeat_type' => 'required|in:none,daily,weekly,biweekly,monthly',
+            // data limite até à qual os slots são criados automaticamente
+            'repeat_until' => 'required_unless:repeat_type,none|nullable|date|after_or_equal:data',
         ]);
 
         // criar slot principal
@@ -74,6 +77,8 @@ class SlotController extends Controller
                 $date->addDay();
             } elseif ($data['repeat_type'] === 'weekly') {
                 $date->addWeek();
+            } elseif ($data['repeat_type'] === 'biweekly') {
+                $date->addWeeks(2);
             } elseif ($data['repeat_type'] === 'monthly') {
                 $date->addMonth();
             }
@@ -104,6 +109,8 @@ class SlotController extends Controller
             'hora_fim' => 'required',
             'team_id' => 'required|exists:teams,id',
             'sala' => 'nullable|string',
+            'tipo' => 'required|in:bloco_central,ambulatorio',
+            'localizacao' => 'required|in:HDA,CHL',
             'observacoes' => 'nullable|string',
         ]);
 

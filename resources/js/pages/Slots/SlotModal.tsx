@@ -25,7 +25,7 @@ export function SlotModal({ slot, close, teamColors, refreshSlot }: SlotModalPro
                             Slot — {new Date(slot.data).toLocaleDateString()} ({slot.hora_inicio} às {slot.hora_fim})
                         </DialogTitle>
                         <DialogDescription>
-                            Equipa: {slot.team.nome} · Sala: {slot.sala || '—'}
+                            Equipa: {slot.team.nome} · {slot.tipo === 'ambulatorio' ? 'Ambulatório' : 'Bloco Central'} · Sala: {slot.sala || '—'}
                         </DialogDescription>
                     </DialogHeader>
 

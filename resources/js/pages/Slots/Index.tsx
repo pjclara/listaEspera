@@ -22,6 +22,11 @@ const breadcrumbs: BreadcrumbItem[] = [
     },
 ];
 
+const TIPO_LABELS: Record<string, string> = {
+    bloco_central: 'Bloco Central',
+    ambulatorio: 'Ambulatório',
+};
+
 export default function Index({ slots, teams }: PageProps<{ slots: Slot[]; teams: Team[] }>) {
     const [showModal, setShowModal] = useState(false);
     const [editing, setEditing] = useState<null | number>(null);
@@ -32,6 +37,8 @@ export default function Index({ slots, teams }: PageProps<{ slots: Slot[]; teams
         hora_fim: '',
         team_id: '',
         sala: '',
+        tipo: 'bloco_central',
+        localizacao: '',
         observacoes: '',
         repeat_type: 'none',
         repeat_until: '',
@@ -47,6 +54,8 @@ export default function Index({ slots, teams }: PageProps<{ slots: Slot[]; teams
             hora_fim: '',
             team_id: '',
             sala: '',
+            tipo: 'bloco_central',
+            localizacao: '',
             observacoes: '',
             repeat_type: 'none',
             repeat_until: '',
@@ -64,6 +73,8 @@ export default function Index({ slots, teams }: PageProps<{ slots: Slot[]; teams
             hora_fim: slot.hora_fim,
             team_id: slot.team_id,
             sala: slot.sala || '',
+            tipo: slot.tipo || 'bloco_central',
+            localizacao: slot.localizacao || '',
             observacoes: slot.observacoes || '',
             repeat_type: slot.repeat_type || 'none',
             repeat_until: slot.repeat_until || '',
@@ -124,6 +135,8 @@ export default function Index({ slots, teams }: PageProps<{ slots: Slot[]; teams
                                     <TableHead>Início</TableHead>
                                     <TableHead>Fim</TableHead>
                                     <TableHead>Equipa</TableHead>
+                                    <TableHead>Tipo</TableHead>
+                                    <TableHead>Local</TableHead>
                                     <TableHead>Sala</TableHead>
                                     <TableHead className="text-right">Ações</TableHead>
                                 </TableRow>
@@ -149,6 +162,8 @@ export default function Index({ slots, teams }: PageProps<{ slots: Slot[]; teams
                                                 {slot.team.nome}
                                             </span>
                                         </TableCell>
+                                        <TableCell className="text-muted-foreground">{TIPO_LABELS[slot.tipo] ?? '—'}</TableCell>
+                                        <TableCell className="text-muted-foreground">{slot.localizacao || '—'}</TableCell>
                                         <TableCell className="text-muted-foreground">{slot.sala || '—'}</TableCell>
                                         <TableCell className="text-right">
                                             <div className="flex items-center justify-end gap-1.5">
@@ -221,6 +236,34 @@ export default function Index({ slots, teams }: PageProps<{ slots: Slot[]; teams
                             </div>
 
                             <div className="grid gap-2">
+                                <Label>Tipo de slot</Label>
+                                <Select value={form.tipo} onValueChange={(value) => setForm({ ...form, tipo: value })}>
+                                    <SelectTrigger>
+                                        <SelectValue />
+                                    </SelectTrigger>
+                                    <SelectContent>
+                                        <SelectItem value="bloco_central">Bloco Central</SelectItem>
+                                        <SelectItem value="ambulatorio">Ambulatório</SelectItem>
+                                    </SelectContent>
+                                </Select>
+                                {errors.tipo && <p className="text-destructive text-sm">{errors.tipo}</p>}
+                            </div>
+
+                            <div className="grid gap-2">
+                                <Label>Localização</Label>
+                                <Select value={form.localizacao} onValueChange={(value) => setForm({ ...form, localizacao: value })}>
+                                    <SelectTrigger>
+                                        <SelectValue placeholder="Selecione a localização" />
+                                    </SelectTrigger>
+                                    <SelectContent>
+                                        <SelectItem value="HDA">HDA</SelectItem>
+                                        <SelectItem value="CHL">CHL</SelectItem>
+                                    </SelectContent>
+                                </Select>
+                                {errors.localizacao && <p className="text-destructive text-sm">{errors.localizacao}</p>}
+                            </div>
+
+                            <div className="grid gap-2">
                                 <Label>Equipa</Label>
                                 <Select value={String(form.team_id || '')} onValueChange={(value) => setForm({ ...form, team_id: value })}>
                                     <SelectTrigger>
@@ -246,6 +289,7 @@ export default function Index({ slots, teams }: PageProps<{ slots: Slot[]; teams
                                         <SelectItem value="none">Não repetir</SelectItem>
                                         <SelectItem value="daily">Diariamente</SelectItem>
                                         <SelectItem value="weekly">Semanalmente</SelectItem>
+                                        <SelectItem value="biweekly">Quinzenalmente</SelectItem>
                                         <SelectItem value="monthly">Mensalmente</SelectItem>
                                     </SelectContent>
                                 </Select>
@@ -253,12 +297,13 @@ export default function Index({ slots, teams }: PageProps<{ slots: Slot[]; teams
 
                             {form.repeat_type !== 'none' && (
                                 <div className="grid gap-2">
-                                    <Label>Repetir até</Label>
+                                    <Label>Data limite (slots criados automaticamente até)</Label>
                                     <Input
                                         type="date"
                                         value={form.repeat_until || ''}
                                         onChange={(e) => setForm({ ...form, repeat_until: e.target.value })}
                                     />
+                                    {errors.repeat_until && <p className="text-destructive text-sm">{errors.repeat_until}</p>}
                                 </div>
                             )}
 

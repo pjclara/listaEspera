@@ -30,7 +30,8 @@ class SlotSeeder extends Seeder
                 [
                     'sala' => 'Sala ' . (($index % 4) + 1),
                     'hora_fim' => '12:00:00',
-                    'tipo' => $index % 2 === 0 ? 'programado' : 'ambulatorio',
+                    'tipo' => $index % 2 === 0 ? 'bloco_central' : 'ambulatorio',
+                    'localizacao' => $index % 2 === 0 ? 'HDA' : 'CHL',
                 ]
             );
         }
@@ -50,7 +51,8 @@ class SlotSeeder extends Seeder
                 [
                     'sala' => 'Sala 5',
                     'hora_fim' => '18:00:00',
-                    'tipo' => 'programado',
+                    'tipo' => 'bloco_central',
+                    'localizacao' => 'HDA',
                     'is_swapped' => true,
                     'swapped_to_team_id' => $receiver->id,
                     'swap_requested_by' => $requester?->id,

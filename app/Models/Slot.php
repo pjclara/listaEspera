@@ -15,6 +15,7 @@ class Slot extends Model
         'hora_inicio',
         'hora_fim',
         'tipo',
+        'localizacao',
         'is_swapped',
         'swapped_to_team_id',
         'swap_requested_by',
