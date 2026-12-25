@@ -23,7 +23,11 @@ export default function SecretariaRespostaModal({ open, onClose, call, doente, r
             setForm({
                 resultado: call.estado_novo ?? '',
                 meio_contacto: call.meio_contacto ?? '',
-                data_agendada: call.data_agendada ? call.data_agendada.substring(0, 10) : '',
+                data_agendada: call.data_agendada
+                    ? call.data_agendada.substring(0, 10)
+                    : call.estado_novo === 'Agendado' && call.data_pretendida
+                      ? call.data_pretendida.substring(0, 10)
+                      : '',
                 observacoes: call.observacoes_secretaria ?? '',
             });
         }
@@ -92,7 +96,20 @@ export default function SecretariaRespostaModal({ open, onClose, call, doente, r
 
                     <div className="grid gap-2">
                         <Label>Resultado</Label>
-                        <Select value={form.resultado} onValueChange={(value) => update('resultado', value)}>
+                        <Select
+                            value={form.resultado}
+                            onValueChange={(value) =>
+                                setForm((prev) => ({
+                                    ...prev,
+                                    resultado: value,
+                                    // Agendado: aceitar por defeito a data proposta pela equipa
+                                    data_agendada:
+                                        value === 'Agendado' && !prev.data_agendada && call?.data_pretendida
+                                            ? call.data_pretendida.substring(0, 10)
+                                            : prev.data_agendada,
+                                }))
+                            }
+                        >
                             <SelectTrigger>
                                 <SelectValue placeholder="Selecione..." />
                             </SelectTrigger>
