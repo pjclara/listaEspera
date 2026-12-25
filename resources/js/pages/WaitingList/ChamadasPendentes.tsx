@@ -12,7 +12,8 @@ import { motion } from 'framer-motion';
 import { CheckCircle2, PhoneCall } from 'lucide-react';
 
 export default function ChamadasPendentes() {
-    const { chamadas, resultados, meiosContacto } =usePage().props as any;
+    const { chamadas, resultados, meiosContacto, auth } = usePage().props as any;
+    const podeResponder = (auth?.permissions ?? []).includes('waiting_list.manage');
 
     const [filtro, setFiltro] = useState({
         tipo: '',
@@ -63,9 +64,9 @@ export default function ChamadasPendentes() {
                     initial={{ opacity: 0, y: 10 }}
                     animate={{ opacity: 1, y: 0 }}
                     transition={{ duration: 0.3, delay: 0.05 }}
-                    className="rounded-xl border border-border bg-card p-5 shadow-sm"
+                    className="border-border bg-card rounded-xl border p-5 shadow-sm"
                 >
-                    <h2 className="mb-4 text-sm font-semibold text-foreground">Filtros</h2>
+                    <h2 className="text-foreground mb-4 text-sm font-semibold">Filtros</h2>
 
                     <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
                         <div>
@@ -98,7 +99,7 @@ export default function ChamadasPendentes() {
                     initial={{ opacity: 0, y: 10 }}
                     animate={{ opacity: 1, y: 0 }}
                     transition={{ duration: 0.3, delay: 0.1 }}
-                    className="overflow-hidden rounded-xl border border-border bg-card shadow-sm"
+                    className="border-border bg-card overflow-hidden rounded-xl border shadow-sm"
                 >
                     {chamadasFiltradas.length === 0 ? (
                         <EmptyState
@@ -116,7 +117,7 @@ export default function ChamadasPendentes() {
                                     <TableHead>Data pedido</TableHead>
                                     <TableHead>Situação</TableHead>
                                     <TableHead>Contacto</TableHead>
-                                    <TableHead>Ações</TableHead>
+                                    {podeResponder && <TableHead>Ações</TableHead>}
                                 </TableRow>
                             </TableHeader>
 
@@ -130,10 +131,10 @@ export default function ChamadasPendentes() {
                                             initial={{ opacity: 0 }}
                                             animate={{ opacity: 1 }}
                                             transition={{ duration: 0.2, delay: idx * 0.03 }}
-                                            className="hover:bg-muted/40 border-b border-border transition-colors last:border-0"
+                                            className="hover:bg-muted/40 border-border border-b transition-colors last:border-0"
                                         >
                                             <TableCell>
-                                                <div className="font-medium text-foreground">{c.doente.nome}</div>
+                                                <div className="text-foreground font-medium">{c.doente.nome}</div>
                                                 <div className="text-muted-foreground text-xs">{c.doente.des_diagnostico}</div>
                                             </TableCell>
 
@@ -152,16 +153,18 @@ export default function ChamadasPendentes() {
 
                                             <TableCell className="text-muted-foreground">{c.meio_contacto ?? '—'}</TableCell>
 
-                                            <TableCell>
-                                                <button
-                                                    onClick={() => abrirModal(c)}
-                                                    className={`rounded-lg px-3 py-1.5 text-xs font-medium text-white shadow-sm transition ${
-                                                        jaRespondida ? 'bg-primary hover:bg-primary/90' : 'bg-success hover:bg-success/90'
-                                                    }`}
-                                                >
-                                                    {jaRespondida ? 'Editar' : 'Responder'}
-                                                </button>
-                                            </TableCell>
+                                            {podeResponder && (
+                                                <TableCell>
+                                                    <button
+                                                        onClick={() => abrirModal(c)}
+                                                        className={`rounded-lg px-3 py-1.5 text-xs font-medium text-white shadow-sm transition ${
+                                                            jaRespondida ? 'bg-primary hover:bg-primary/90' : 'bg-success hover:bg-success/90'
+                                                        }`}
+                                                    >
+                                                        {jaRespondida ? 'Editar' : 'Responder'}
+                                                    </button>
+                                                </TableCell>
+                                            )}
                                         </motion.tr>
                                     );
                                 })}
@@ -171,7 +174,14 @@ export default function ChamadasPendentes() {
                 </motion.div>
             </div>
 
-            <SecretariaRespostaModal open={modalAberto} onClose={fecharModal} call={callSelecionada} doente={doenteSelecionado} resultados={resultados} meiosContacto={meiosContacto} />
+            <SecretariaRespostaModal
+                open={modalAberto}
+                onClose={fecharModal}
+                call={callSelecionada}
+                doente={doenteSelecionado}
+                resultados={resultados}
+                meiosContacto={meiosContacto}
+            />
         </AppLayout>
     );
 }

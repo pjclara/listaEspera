@@ -24,7 +24,7 @@ class WaitingListPolicy
         }
 
         // Membro só vê utentes da sua equipa
-        return $user->belongsToTeam($wl->equipa_id);
+        return $user->belongsToTeam($wl->team_id);
     }
 
     public function update(User $user, WaitingList $wl): bool
@@ -40,7 +40,7 @@ class WaitingListPolicy
 
         // Líder pode atualizar dados da sua equipa
         if ($user->isTeamLeader()) {
-            return $user->belongsToTeam($wl->equipa_id);
+            return $user->belongsToTeam($wl->team_id);
         }
 
         // Membro não edita lista de espera

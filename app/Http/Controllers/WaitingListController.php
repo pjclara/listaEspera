@@ -6,6 +6,7 @@ use App\Enum\ResultadoChamada;
 use App\Exports\WaitingListExport;
 use App\Models\Schedule;
 use App\Models\Team;
+use App\Models\User;
 use App\Models\WaitingList;
 use App\Models\WaitingListContact;
 use Illuminate\Http\Request;
@@ -33,7 +34,7 @@ class WaitingListController extends Controller
         }
         $user = $request->user();
 
-        $waitingLists = WaitingList::with('admin', 'schedule', 'contacts', 'call')
+        $waitingLists = WaitingList::with('admin', 'schedule', 'contacts', 'schedules', 'chamadaPendente')
             ->when($request->num_processo, fn($q) => $q->where('num_processo', $request->num_processo))
             ->when($request->situacao, fn($q) => $q->whereIn('situacao', (array) $request->situacao))
             ->when($request->estado, fn($q) => $q->where('estado', $request->estado))
@@ -43,6 +44,8 @@ class WaitingListController extends Controller
             ->orderBy('data_marcacao', 'asc')
             ->paginate(20)
             ->withQueryString();
+
+        $waitingLists->getCollection()->each->append('bloqueio_convocatoria');
 
         // get distinct situacao values for the filter dropdown
         $situacaoOptions = WaitingList::query()
@@ -82,6 +85,7 @@ class WaitingListController extends Controller
             'prioridadeOptionsState' => $prioridadeOptionsState,
             // users permissions
             'permissions' => $request->user()->getAllPermissions()->pluck('name')->toArray(),
+            'podeExportar' => $this->podeExportar($user),
             'resultados' => ResultadoChamada::getAll(),
             'filters' => [
                 'num_processo' => $request->num_processo,
@@ -234,15 +238,19 @@ class WaitingListController extends Controller
     }
 
 
+    /** Dados clínicos: exportação reservada a admin e secretaria. */
+    private function podeExportar(User $user): bool
+    {
+        return $user->can('waiting_list.export') && ($user->isAdmin() || $user->isSecretary());
+    }
+
     public function export(Request $request)
     {
-        abort_unless($request->user()->can('waiting_list.export'), 403);
+        $user = $request->user();
+
+        abort_unless($this->podeExportar($user), 403);
 
         $query = WaitingList::query();
-
-        if (! $request->user()->isAdmin() && ! $request->user()->isSecretary()) {
-            $query->where('equipa_id', $request->user()->team_id);
-        }
 
         if ($request->num_processo) {
             $query->where('num_processo', $request->num_processo);

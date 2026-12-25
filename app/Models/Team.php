@@ -32,6 +32,6 @@ class Team extends Model
 
     public function waitingList(): HasMany
     {
-        return $this->hasMany(WaitingList::class, 'equipa_id');
+        return $this->hasMany(WaitingList::class, 'team_id');
     }
 }
